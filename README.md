@@ -1,4 +1,4 @@
-# StreamHub - Video Streaming Platform
+# StreamX - Video Streaming Platform
 
 A modern, full-stack video streaming platform built with FastAPI, React, PostgreSQL, Redis, and Cloudinary.
 
