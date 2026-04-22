@@ -2,11 +2,16 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 from sqlalchemy.orm import declarative_base
 from app.config import settings
 
-# Engine setup
+# Engine setup with PgBouncer Fix
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=True, # Logs dekhne ke liye True rakha hai
-    future=True
+    echo=True, 
+    future=True,
+    # ✅ FIX: Disable prepared statement caching for PgBouncer (Transaction Mode)
+    connect_args={
+        "prepared_statement_cache_size": 0,  # For SQLAlchemy dialect
+        "statement_cache_size": 0            # For asyncpg driver
+    }
 )
 
 # ✅ Fix: expire_on_commit=False is mandatory for Async logic
