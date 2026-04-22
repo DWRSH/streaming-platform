@@ -1,18 +1,28 @@
+import ssl
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
 from app.config import settings
 
+# --- SSL CONTEXT SETUP ---
+# Render ke environment me Supabase ke certificates ko trust dilane ke liye 
+# hum verification ko manually handle kar rahe hain.
+ctx = ssl.create_default_context()
+ctx.check_hostname = False
+ctx.verify_mode = ssl.CERT_NONE
+
+# --- DATABASE ENGINE SETUP ---
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=True,              
+    echo=True,
     future=True,
     connect_args={
-        "ssl": True,                   
-        "statement_cache_size": 0,      
-        "prepared_statement_cache_size": 0 
+        "ssl": ctx,                          # ✅ SSL Context jo verification skip karega
+        "statement_cache_size": 0,           # PgBouncer fix
+        "prepared_statement_cache_size": 0    # PgBouncer fix
     }
 )
 
+# --- SESSION MANAGEMENT ---
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,
     class_=AsyncSession,
@@ -20,16 +30,10 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False
 )
 
-# --- BASE MODEL ---
 Base = declarative_base()
 
 # --- DEPENDENCY INJECTION ---
-
 async def get_db():
-    """
-    FastAPI dependency jo har request par ek database session deti hai
-    aur kaam hone par usey band kar deti hai.
-    """
     async with AsyncSessionLocal() as session:
         try:
             yield session
