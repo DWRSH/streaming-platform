@@ -2,14 +2,14 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 from sqlalchemy.orm import declarative_base
 from app.config import settings
 
-
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=True,              
     future=True,
     connect_args={
-        "statement_cache_size": 0,          
-        "prepared_statement_cache_size": 0   
+        "ssl": True,                   
+        "statement_cache_size": 0,      
+        "prepared_statement_cache_size": 0 
     }
 )
 
@@ -27,8 +27,8 @@ Base = declarative_base()
 
 async def get_db():
     """
-    FastAPI dependency jo har request ke liye ek fresh database session deti hai
-    aur kaam khatam hone par automatically connection close kar deti hai.
+    FastAPI dependency jo har request par ek database session deti hai
+    aur kaam hone par usey band kar deti hai.
     """
     async with AsyncSessionLocal() as session:
         try:
