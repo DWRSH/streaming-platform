@@ -1,27 +1,25 @@
 import ssl
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
-from sqlalchemy.pool import NullPool  # <--- Naya import
+from sqlalchemy.pool import NullPool
 from app.config import settings
 
-# SSL Context fix for Render/Supabase
+# SSL Context for secure cloud connection
 ctx = ssl.create_default_context()
 ctx.check_hostname = False
 ctx.verify_mode = ssl.CERT_NONE
 
-# Final Engine with NullPool and Cache Fix
+# Final Engine Setup
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=True,
     future=True,
-    # ✅ FIX 1: Engine level cache disable
-    prepared_statement_cache_size=0, 
-    # ✅ FIX 2: Prevent connection reuse issues in cloud
-    poolclass=NullPool,
+    poolclass=NullPool,  # Render connections flush karne ke liye
+    # ✅ FIX: Yahan parameters ko carefully pass kiya hai
     connect_args={
         "ssl": ctx,
-        # ✅ FIX 3: Driver level cache disable
-        "statement_cache_size": 0
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0
     }
 )
 
