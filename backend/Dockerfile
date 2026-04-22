@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# System dependencies + FFmpeg
+# System dependencies + FFmpeg (Streaming ke liye zaroori hai)
 RUN apt-get update && apt-get install -y \
     ffmpeg \
     gcc \
@@ -17,4 +17,5 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# ✅ FIX: --reload hata diya hai production ke liye
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
