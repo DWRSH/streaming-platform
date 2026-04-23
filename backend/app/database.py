@@ -1,41 +1,33 @@
-import ssl
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy.orm import declarative_base
-from sqlalchemy.pool import NullPool
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from app.config import settings
 
-# SSL Context for secure cloud connection
-ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
+# PgBouncer ke liye statement_cache_size=0
+connect_args = {}
+if "supabase" in settings.DATABASE_URL or "pooler" in settings.DATABASE_URL:
+    connect_args = {"statement_cache_size": 0}
 
-# Final Engine Setup
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=True,
-    future=True,
-    poolclass=NullPool,  # Render connections flush karne ke liye
-    # ✅ FIX: Yahan parameters ko carefully pass kiya hai
-    connect_args={
-        "ssl": ctx,
-        "statement_cache_size": 0,
-        "prepared_statement_cache_size": 0
-    }
+    echo=settings.DEBUG,
+    pool_pre_ping=True,
+    connect_args=connect_args,
 )
 
-AsyncSessionLocal = async_sessionmaker(
-    bind=engine,
+AsyncSessionLocal = sessionmaker(
+    engine,
     class_=AsyncSession,
     expire_on_commit=False,
-    autoflush=False
 )
 
-Base = declarative_base()
+class Base(DeclarativeBase):
+    pass
 
 async def get_db():
     async with AsyncSessionLocal() as session:
         try:
             yield session
+            await session.commit()
         except Exception:
             await session.rollback()
             raise
