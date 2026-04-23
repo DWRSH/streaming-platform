@@ -5,14 +5,17 @@ from app.database import engine, Base
 from app.exceptions import setup_error_handlers
 from app.logger import setup_logging
 
+# Sabse pehle sab models import karo
 from app.models.user import User
 from app.models.video import Video
 from app.models.channel import Channel
 from app.models.comment import Comment
 from app.models.interaction import VideoLike, Subscription, Notification
 
+# Routers import karo
 from app.routes import auth, videos, channels, interactions, notifications
 
+# Setup logging
 setup_logging()
 
 app = FastAPI(
@@ -22,6 +25,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -30,13 +34,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Error handlers
 setup_error_handlers(app)
 
+# /api prefix ke saath routes
 app.include_router(auth.router, prefix="/api")
 app.include_router(interactions.router, prefix="/api")
 app.include_router(videos.router, prefix="/api")
 app.include_router(channels.router, prefix="/api")
 app.include_router(notifications.router, prefix="/api")
+
+# Bina prefix ke bhi — frontend compatibility ke liye
+app.include_router(auth.router)
+app.include_router(interactions.router)
+app.include_router(videos.router)
+app.include_router(channels.router)
+app.include_router(notifications.router)
 
 @app.on_event("startup")
 async def startup():
