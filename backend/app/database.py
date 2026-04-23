@@ -2,16 +2,17 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from app.config import settings
 
-# PgBouncer ke liye statement_cache_size=0
-connect_args = {}
-if "supabase" in settings.DATABASE_URL or "pooler" in settings.DATABASE_URL:
-    connect_args = {"statement_cache_size": 0}
-
+# Supabase PgBouncer ke liye statement_cache_size=0 ZAROORI hai
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=settings.DEBUG,
     pool_pre_ping=True,
-    connect_args=connect_args,
+    pool_size=5,
+    max_overflow=10,
+    connect_args={
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+    },
 )
 
 AsyncSessionLocal = sessionmaker(
